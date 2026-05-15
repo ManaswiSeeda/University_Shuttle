@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University Shuttle System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #cccab8;
+    --text: #1a1917;
+    --text2: #6b6960;
+    --text3: #9a9890;
+    --accent: #1a4d3e;
+    --accent-light: #e8f2ee;
+    --accent-text: #0f3028;
+    --warn: #92510a;
+    --warn-bg: #fef3e2;
+    --warn-border: #f5c842;
+    --danger: #8b1a1a;
+    --danger-bg: #fdf0f0;
+    --info: #1a3a6b;
+    --info-bg: #eef3fc;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-size: 15px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: #5dd4a8; }
+  .nav-pills { display: flex; gap: 4px; }
+  .nav-pill {
+    padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: none; cursor: pointer; transition: all .15s;
+    background: rgba(255,255,255,.12); color: rgba(255,255,255,.75);
+  }
+  .nav-pill.active { background: #fff; color: var(--accent); }
+  .nav-pill:hover:not(.active) { background: rgba(255,255,255,.2); color: #fff; }
+
+  .container { max-width: 740px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .card-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-family: inherit; font-size: 14px;
+    background: var(--surface); color: var(--text);
+    transition: border-color .15s;
+    -webkit-appearance: none;
+  }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6960' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,77,62,.08); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 20px; border-radius: var(--radius-sm); font-family: inherit;
+    font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s;
+    border: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; justify-content: center; }
+  .btn-primary:hover { background: var(--accent-text); }
+  .btn-primary:active { transform: scale(.99); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-dispatch { background: var(--accent-light); color: var(--accent-text); border: 1px solid #b2d5c5; }
+  .btn-dispatch:hover { background: #d0e9e1; }
+  .btn-dispatch:disabled { opacity: .35; cursor: default; }
+  .btn-outline { background: none; border: 1px solid var(--border2); color: var(--text2); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .error-box { background: var(--danger-bg); border: 1px solid #f5c2c2; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--danger); margin-bottom: 14px; display: none; }
+  .success-box {
+    background: var(--accent-light); border: 1px solid #b2d5c5; border-radius: var(--radius-lg);
+    padding: 32px 24px; text-align: center; display: none;
+  }
+  .success-icon { font-size: 40px; margin-bottom: 10px; }
+  .success-box h3 { font-size: 18px; font-weight: 600; color: var(--accent-text); margin-bottom: 6px; }
+  .success-box p { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .ref-tag { font-family: 'DM Mono', monospace; background: #fff; border: 1px solid #b2d5c5; border-radius: 6px; padding: 6px 14px; font-size: 13px; color: var(--accent-text); font-weight: 500; display: inline-block; margin-bottom: 20px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat { background: var(--surface2); border-radius: var(--radius); padding: 14px 16px; }
+  .stat-num { font-size: 26px; font-weight: 600; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .section-head { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin: 20px 0 10px; }
+
+  .req-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--warn-border);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 14px; margin-bottom: 8px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .req-item.dispatched { border-left-color: #7ecdb0; opacity: .65; }
+  .req-name { font-size: 14px; font-weight: 500; }
+  .req-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .req-ref { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+  .badge-pending { background: var(--warn-bg); color: var(--warn); border: 1px solid #f5d49a; }
+  .badge-dispatched { background: var(--accent-light); color: var(--accent-text); border: 1px solid #b2d5c5; }
+  .badge-minivan { background: #eef3fc; color: var(--info); border: 1px solid #b8cff0; }
+  .badge-minibus { background: #f3eefe; color: #4a2d9c; border: 1px solid #c8b8f0; }
+  .badge-coach { background: var(--danger-bg); color: var(--danger); border: 1px solid #f5b8b8; }
+
+  .route-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .route-row.active { border-color: #7ecdb0; }
+  .route-name { font-size: 14px; font-weight: 500; }
+  .route-count { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .empty { font-size: 13px; color: var(--text3); padding: 16px 0; text-align: center; }
+
+  .refresh-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .refresh-info { font-size: 12px; color: var(--text3); }
+  .pulse { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5dd4a8; animation: pulse 2s infinite; margin-right: 5px; vertical-align: middle; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+  .hint { font-size: 12px; color: var(--text3); text-align: center; margin-top: 12px; }
+
+  @media(max-width:520px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    header { padding: 0 14px; }
+    .container { padding: 18px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>University Shuttle</div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="switchView('student')">Book a ride</button>
+    <button class="nav-pill" onclick="switchView('dispatcher')">Dispatcher</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- STUDENT VIEW -->
+  <div id="view-student" class="view active">
+    <div class="card">
+      <div class="card-title">Request a shuttle ride</div>
+      <div class="card-sub">Fill in your details below. Submit at least 30 minutes before your desired departure.</div>
+
+      <div id="student-form">
+        <div class="field">
+          <label for="s-name">Full name *</label>
+          <input type="text" id="s-name" placeholder="e.g. Priya Sharma" autocomplete="name">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="s-id">Student ID *</label>
+            <input type="text" id="s-id" placeholder="e.g. STU-2024-001">
+          </div>
+          <div class="field">
+            <label for="s-phone">Phone number *</label>
+            <input type="tel" id="s-phone" placeholder="+1 555 000 0000" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-apt">Apartment complex *</label>
+          <select id="s-apt">
+            <option value="">Select your apartment...</option>
+            <option>Maple Residences</option>
+            <option>Cedar Court</option>
+            <option>Oak Park Apartments</option>
+            <option>Birchwood Heights</option>
+            <option>Pine Valley Suites</option>
+            <option>Elmwood Commons</option>
+            <option>Willow Brook</option>
+            <option>Aspen Ridge</option>
+            <option>Sycamore Place</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="s-date">Travel date *</label>
+            <input type="date" id="s-date">
+          </div>
+          <div class="field">
+            <label for="s-slot">Time slot *</label>
+            <select id="s-slot">
+              <option value="">Select time slot...</option>
+              <optgroup label="Morning">
+                <option>7:00 AM – 7:20 AM</option>
+                <option>7:20 AM – 7:40 AM</option>
+                <option>7:40 AM – 8:00 AM</option>
+                <option>8:00 AM – 8:20 AM</option>
+                <option>8:20 AM – 8:40 AM</option>
+                <option>9:00 AM – 9:20 AM</option>
+              </optgroup>
+              <optgroup label="Afternoon">
+                <option>3:00 PM – 3:20 PM</option>
+                <option>3:20 PM – 3:40 PM</option>
+                <option>4:00 PM – 4:20 PM</option>
+                <option>4:20 PM – 4:40 PM</option>
+                <option>5:00 PM – 5:20 PM</option>
+                <option>5:20 PM – 5:40 PM</option>
+              </optgroup>
+              <optgroup label="Evening">
+                <option>6:00 PM – 6:20 PM</option>
+                <option>9:00 PM – 9:20 PM</option>
+                <option>10:00 PM – 10:20 PM</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-notes">Notes (optional)</label>
+          <input type="text" id="s-notes" placeholder="e.g. accessibility needs, heavy luggage">
+        </div>
+        <div class="error-box" id="form-error"></div>
+        <button class="btn btn-primary" onclick="submitRequest()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          Submit ride request
+        </button>
+        <p class="hint">Your request will be confirmed once a vehicle is assigned to your route.</p>
+      </div>
+
+      <div class="success-box" id="student-success">
+        <div class="success-icon">✓</div>
+        <h3>Request submitted!</h3>
+        <p>Your ride request has been received. You'll be notified when a vehicle is assigned.</p>
+        <div class="ref-tag" id="success-ref">REQ-XXXXXX</div><br>
+        <div id="success-detail" style="font-size:13px;color:var(--text2);margin-bottom:20px"></div>
+        <button class="btn btn-outline" onclick="resetForm()">Submit another request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISPATCHER VIEW -->
+  <div id="view-dispatcher" class="view">
+    <div class="card">
+      <div class="refresh-bar">
+        <div class="card-title" style="margin:0">Dispatcher dashboard</div>
+        <div class="refresh-info"><span class="pulse"></span>Live — updates every 15s</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-num" id="d-pending">—</div><div class="stat-lbl">Pending</div></div>
+        <div class="stat"><div class="stat-num" id="d-routes">—</div><div class="stat-lbl">Active routes</div></div>
+        <div class="stat"><div class="stat-num" id="d-dispatched">—</div><div class="stat-lbl">Dispatched today</div></div>
+      </div>
+
+      <div class="section-head">Dispatch by route</div>
+      <div id="d-routes-list"><div class="empty">Loading routes...</div></div>
+
+      <div class="section-head">All pending requests</div>
+      <div id="d-requests-list"><div class="empty">Loading requests...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const APTS = [
+  'Maple Residences','Cedar Court','Oak Park Apartments','Birchwood Heights',
+  'Pine Valley Suites','Elmwood Commons','Willow Brook','Aspen Ridge','Sycamore Place'
+];
+
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  const idx = v === 'student' ? 0 : 1;
+  document.querySelectorAll('.nav-pill')[idx].classList.add('active');
+  if (v === 'dispatcher') loadDispatcher();
+}
+
+function getVehicleBadge(count) {
+  if (count <= 6) return `<span class="badge badge-minivan">Minivan / SUV</span>`;
+  if (count <= 20) return `<span class="badge badge-minibus">Minibus</span>`;
+  return `<span class="badge badge-coach">Coach bus</span>`;
+}
+
+function fmtDate(d) {
+  return new Date(d + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function fmtTime(ts) {
+  return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+async function submitRequest() {
+  const name = document.getElementById('s-name').value.trim();
+  const studentId = document.getElementById('s-id').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+  const apartment = document.getElementById('s-apt').value;
+  const travelDate = document.getElementById('s-date').value;
+  const timeSlot = document.getElementById('s-slot').value;
+  const notes = document.getElementById('s-notes').value.trim();
+  const err = document.getElementById('form-error');
+
+  if (!name || !studentId || !phone || !apartment || !travelDate || !timeSlot) {
+    err.style.display = 'block';
+    err.textContent = 'Please fill in all required fields before submitting.';
+    return;
+  }
+  err.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, studentId, phone, apartment, travelDate, timeSlot, notes })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Submission failed');
+
+    document.getElementById('student-form').style.display = 'none';
+    document.getElementById('student-success').style.display = 'block';
+    document.getElementById('success-ref').textContent = data.request.ref_id;
+    document.getElementById('success-detail').textContent =
+      apartment + ' · ' + timeSlot + ' · ' + fmtDate(travelDate);
+  } catch (e) {
+    err.style.display = 'block';
+    err.textContent = e.message || 'Something went wrong. Please try again.';
+  }
+}
+
+function resetForm() {
+  ['s-name','s-id','s-phone','s-notes'].forEach(id => document.getElementById(id).value = '');
+  ['s-apt','s-slot','s-date'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('form-error').style.display = 'none';
+  document.getElementById('student-form').style.display = 'block';
+  document.getElementById('student-success').style.display = 'none';
+}
+
+async function loadDispatcher() {
+  try {
+    const [statsRes, requestsRes] = await Promise.all([
+      fetch('/api/stats'), fetch('/api/requests/pending')
+    ]);
+    const stats = await statsRes.json();
+    const requests = await requestsRes.json();
+
+    document.getElementById('d-pending').textContent = stats.pending;
+    document.getElementById('d-routes').textContent = stats.activeRoutes;
+    document.getElementById('d-dispatched').textContent = stats.dispatched;
+
+    const routeMap = {};
+    APTS.forEach(a => routeMap[a] = []);
+    requests.forEach(r => { if (routeMap[r.apartment]) routeMap[r.apartment].push(r); });
+
+    const activeRoutes = APTS.filter(a => routeMap[a].length > 0);
+    const rl = document.getElementById('d-routes-list');
+    if (activeRoutes.length === 0) {
+      rl.innerHTML = '<div class="empty">No active routes right now.</div>';
+    } else {
+      rl.innerHTML = activeRoutes.map(apt => {
+        const n = routeMap[apt].length;
+        const slots = [...new Set(routeMap[apt].map(r => r.time_slot))].join(' · ');
+        return `<div class="route-row active">
+          <div>
+            <div class="route-name">${apt}</div>
+            <div class="route-count">${n} student${n > 1 ? 's' : ''} · ${slots}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${getVehicleBadge(n)}
+            <button class="btn btn-sm btn-dispatch" onclick="dispatchRoute('${apt}')">
+              Dispatch
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const reqList = document.getElementById('d-requests-list');
+    if (requests.length === 0) {
+      reqList.innerHTML = '<div class="empty">No pending requests.</div>';
+    } else {
+      reqList.innerHTML = requests.map(r => `
+        <div class="req-item">
+          <div>
+            <div class="req-name">${r.name} <span style="font-weight:400;color:var(--text2);font-size:13px">${r.student_id}</span></div>
+            <div class="req-meta">${r.apartment} · ${r.time_slot} · ${fmtDate(r.travel_date)}</div>
+            ${r.notes ? `<div class="req-meta" style="font-style:italic">${r.notes}</div>` : ''}
+            <div class="req-ref" style="margin-top:4px">${r.ref_id} · submitted ${fmtTime(r.created_at)}</div>
+          </div>
+          <span class="badge badge-pending">Pending</span>
+        </div>`).join('');
+    }
+  } catch (e) {
+    document.getElementById('d-routes-list').innerHTML = '<div class="empty">Failed to load. Check your connection.</div>';
+  }
+}
+
+async function dispatchRoute(apt) {
+  try {
+    const res = await fetch('/api/dispatch/' + encodeURIComponent(apt), { method: 'POST' });
+    const data = await res.json();
+    if (data.success) loadDispatcher();
+  } catch (e) {
+    alert('Dispatch failed. Please try again.');
+  }
+}
+
+document.getElementById('s-date').min = new Date().toISOString().split('T')[0];
+setInterval(() => {
+  if (document.getElementById('view-dispatcher').classList.contains('active')) loadDispatcher();
+}, 15000);
+</script>
+</body>
+</html>
